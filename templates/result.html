@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PCOS Prediction Result</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .result-card {
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .main-result {
+            font-size: 3rem;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .stat-card {
+            border-radius: 15px;
+            transition: transform 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .detail-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .detail-label {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 0.9rem;
+        }
+        .detail-value {
+            color: #333;
+            font-weight: 500;
+        }
+        .yes-no {
+            font-weight: bold;
+        }
+        .yes { color: #dc3545; }
+        .no { color: #28a745; }
+    </style>
+</head>
+<body class="dashboard-bg">
+
+<nav class="navbar navbar-dark bg-danger">
+    <div class="container">
+        <span class="navbar-brand mb-0 h1">
+            <i class="fas fa-heartbeat"></i> PCOS Risk Prediction System
+        </span>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <div class="card result-card p-4">
+        <div class="text-center mb-4">
+            <h1 class="text-danger">
+                <i class="fas fa-chart-pie"></i> Prediction Result
+            </h1>
+        </div>
+
+        <!-- Patient Details Section -->
+        <div class="alert alert-info text-center mb-4">
+            <h5><i class="fas fa-user-medical"></i> Patient Details</h5>
+            
+            <!-- Basic Details -->
+            <div class="row mt-3">
+                <div class="col-md-3">
+                    <div class="detail-label">Age</div>
+                    <div class="detail-value">{{ input_age }} years</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="detail-label">BMI</div>
+                    <div class="detail-value">{{ input_bmi }}</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="detail-label">Weight</div>
+                    <div class="detail-value">{{ input_weight }} kg</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="detail-label">Height</div>
+                    <div class="detail-value">{{ input_height }} cm</div>
+                </div>
+            </div>
+            
+            <!-- Menstrual Cycle -->
+            <div class="row mt-3">
+                <div class="col-md-4">
+                    <div class="detail-label">Cycle Length</div>
+                    <div class="detail-value">{{ input_cycle }} days</div>
+                </div>
+                <div class="col-md-4">
+                    <div class="detail-label">Irregular Periods</div>
+                    <div class="detail-value yes-no {% if input_irregular == 1 %}yes{% else %}no{% endif %}">
+                        {% if input_irregular == 1 %}Yes{% else %}No{% endif %}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="detail-label">Missed Periods</div>
+                    <div class="detail-value yes-no {% if input_missed == 1 %}yes{% else %}no{% endif %}">
+                        {% if input_missed == 1 %}Yes{% else %}No{% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Physical Symptoms -->
+            <div class="row mt-3">
+                <div class="col-md-3">
+                    <div class="detail-label">Excess Hair</div>
+                    <div class="detail-value yes-no {% if input_excess_hair == 1 %}yes{% else %}no{% endif %}">
+                        {% if input_excess_hair == 1 %}Yes{% else %}No{% endif %}
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="detail-label">Acne</div>
+                    <div class="detail-value yes-no {% if input_acne == 1 %}yes{% else %}no{% endif %}">
+                        {% if input_acne == 1 %}Yes{% else %}No{% endif %}
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="detail-label">Hair Loss</div>
+                    <div class="detail-value yes-no {% if input_hair_loss == 1 %}yes{% else %}no{% endif %}">
+                        {% if input_hair_loss == 1 %}Yes{% else %}No{% endif %}
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="detail-label">Weight Gain</div>
+                    <div class="detail-value yes-no {% if input_weight_gain == 1 %}yes{% else %}no{% endif %}">
+                        {% if input_weight_gain == 1 %}Yes{% else %}No{% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Lifestyle Factors -->
+            <div class="row mt-3">
+                <div class="col-md-2">
+                    <div class="detail-label">Exercise</div>
+                    <div class="detail-value">{{ input_exercise }}/week</div>
+                </div>
+                <div class="col-md-2">
+                    <div class="detail-label">Junk Food</div>
+                    <div class="detail-value">
+                        {% if input_junk_food == 1 %}Rarely
+                        {% elif input_junk_food == 2 %}Sometimes
+                        {% else %}Often{% endif %}
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="detail-label">Stress</div>
+                    <div class="detail-value">{{ input_stress }}</div>
+                </div>
+                <div class="col-md-2">
+                    <div class="detail-label">Sleep</div>
+                    <div class="detail-value">{{ input_sleep }} hrs</div>
+                </div>
+                <div class="col-md-2">
+                    <div class="detail-label">Family History</div>
+                    <div class="detail-value yes-no {% if input_family == 1 %}yes{% else %}no{% endif %}">
+                        {% if input_family == 1 %}Yes{% else %}No{% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Medical Parameters -->
+            <div class="row mt-3">
+                <div class="col-md-2">
+                    <div class="detail-label">Blood Sugar</div>
+                    <div class="detail-value">{{ input_blood_sugar }} mg/dL</div>
+                </div>
+                <div class="col-md-2">
+                    <div class="detail-label">Insulin</div>
+                    <div class="detail-value">{{ input_insulin }} µIU/mL</div>
+                </div>
+                <div class="col-md-2">
+                    <div class="detail-label">LH</div>
+                    <div class="detail-value">{{ input_lh }} mIU/mL</div>
+                </div>
+                <div class="col-md-2">
+                    <div class="detail-label">FSH</div>
+                    <div class="detail-value">{{ input_fsh }} mIU/mL</div>
+                </div>
+                <div class="col-md-2">
+                    <div class="detail-label">Thyroid</div>
+                    <div class="detail-value">{{ input_thyroid }} mIU/L</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card bg-light mb-4">
+            <div class="card-body text-center py-5">
+                {% if final_result == "PCOS Detected" %}
+                    <div class="main-result text-danger">
+                        <i class="fas fa-exclamation-triangle"></i> {{ final_result }}
+                    </div>
+                    <p class="lead text-danger mt-3">High Risk of PCOS Detected</p>
+                {% else %}
+                    <div class="main-result text-success">
+                        <i class="fas fa-check-circle"></i> {{ final_result }}
+                    </div>
+                    <p class="lead text-success mt-3">No PCOS Risk Detected</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="alert alert-dark text-center mt-4">
+            <h5>
+                <i class="fas fa-bullseye"></i> Risk Percentage: 
+                <span class="text-danger">{{ final_risk }}%</span>
+            </h5>
+        </div>
+
+        <!-- Model Probabilities -->
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="card stat-card bg-primary text-white p-3">
+                    <div class="text-center">
+                        <h6><i class="fas fa-chart-line"></i> Logistic Regression</h6>
+                        <h4>{{ lr_prob }}%</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card stat-card bg-info text-white p-3">
+                    <div class="text-center">
+                        <h6><i class="fas fa-tree"></i> Decision Tree</h6>
+                        <h4>{{ dt_prob }}%</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card stat-card bg-success text-white p-3">
+                    <div class="text-center">
+                        <h6><i class="fas fa-forest"></i> Random Forest</h6>
+                        <h4>{{ rf_prob }}%</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="/" class="btn btn-danger btn-lg">
+                <i class="fas fa-home"></i> Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
+

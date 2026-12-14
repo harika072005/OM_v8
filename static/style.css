@@ -1,0 +1,12 @@
+body {
+    background: linear-gradient(to right, #ff9a9e, #fad0c4);
+}
+
+.card {
+    border-radius: 15px;
+}
+
+.btn-danger {
+    font-size: 18px;
+    border-radius: 10px;
+}

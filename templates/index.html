@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PCOS Risk Prediction Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .dashboard-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding-bottom: 50px;
+        }
+        .navbar {
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .main-card {
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+        .input-group-text {
+            background: #667eea;
+            color: white;
+            border: none;
+        }
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .form-control:focus, .form-select:focus {
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+        }
+        .btn-predict {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px 40px;
+            font-size: 18px;
+            border-radius: 25px;
+            transition: transform 0.3s;
+        }
+        .btn-predict:hover {
+            transform: scale(1.05);
+        }
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            margin: 0 auto;
+        }
+        .section-title {
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .form-check-input:checked {
+            background-color: #667eea;
+            border-color: #667eea;
+        }
+    </style>
+</head>
+<body class="dashboard-bg">
+
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+        <span class="navbar-brand mb-0 h1">
+            <i class="fas fa-heartbeat"></i> PCOS Risk Prediction Dashboard
+        </span>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card main-card p-5">
+                <div class="text-center mb-4">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <h2 class="text-danger">PCOS Risk Prediction</h2>
+                    <p class="text-muted">Enter patient details to predict PCOS risk using Machine Learning</p>
+                </div>
+
+                <form action="/predict" method="POST">
+                    <!-- Basic Details -->
+                    <h5 class="section-title mt-4"><i class="fas fa-user"></i> Basic Details</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-birthday-cake"></i> Age</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                <input type="number" name="age" class="form-control" placeholder="Enter age (20-35 years)" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-weight"></i> BMI</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-balance-scale"></i></span>
+                                <input type="number" step="0.1" name="bmi" class="form-control" placeholder="Enter BMI (21.5-39.0)" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-weight"></i> Weight (kg)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-dumbbell"></i></span>
+                                <input type="number" name="weight" class="form-control" placeholder="Enter weight (48-98 kg)" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-ruler-vertical"></i> Height (cm)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-ruler-vertical"></i></span>
+                                <input type="number" name="height" class="form-control" placeholder="Enter height (150-180 cm)" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Menstrual Cycle Details -->
+                    <h5 class="section-title mt-4"><i class="fas fa-calendar"></i> Menstrual Cycle Details</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-calendar"></i> Cycle Length (days)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-clock"></i></span>
+                                <input type="number" name="cycle" class="form-control" placeholder="Enter cycle length (26-60 days)" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-exclamation-circle"></i> Irregular Periods</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-question"></i></span>
+                                <select name="irregular_periods" class="form-select" required>
+                                    <option value="">Select</option>
+                                    <option value="0">No</option>
+                                    <option value="1">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-calendar-times"></i> Missed Periods</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-calendar-times"></i></span>
+                                <select name="missed_periods" class="form-select" required>
+                                    <option value="">Select</option>
+                                    <option value="0">No</option>
+                                    <option value="1">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Physical Symptoms -->
+                    <h5 class="section-title mt-4"><i class="fas fa-notes-medical"></i> Physical Symptoms</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-feather"></i> Excess Facial/Body Hair</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-feather"></i></span>
+                                <select name="excess_hair" class="form-select" required>
+                                    <option value="">Select</option>
+                                    <option value="0">No</option>
+                                    <option value="1">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-pastafarianism"></i> Acne</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-pastafarianism"></i></span>
+                                <select name="acne" class="form-select" required>
+                                    <option value="">Select</option>
+                                    <option value="0">No</option>
+                                    <option value="1">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-cut"></i> Hair Loss</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-cut"></i></span>
+                                <select name="hair_loss" class="form-select" required>
+                                    <option value="">Select</option>
+                                    <option value="0">No</option>
+                                    <option value="1">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-weight"></i> Weight Gain</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-weight"></i></span>
+                                <select name="weight_gain" class="form-select" required>
+                                    <option value="">Select</option>
+                                    <option value="0">No</option>
+                                    <option value="1">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lifestyle Factors -->
+                    <h5 class="section-title mt-4"><i class="fas fa-running"></i> Lifestyle Factors</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-dumbbell"></i> Exercise Frequency (times/week)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-dumbbell"></i></span>
+                                <input type="number" name="exercise_frequency" class="form-control" placeholder="Enter (1-7 times/week)" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-hamburger"></i> Junk Food Consumption</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-hamburger"></i></span>
+                                <select name="junk_food" class="form-select" required>
+                                    <option value="">Select</option>
+                                    <option value="1">Rarely</option>
+                                    <option value="2">Sometimes</option>
+                                    <option value="3">Often</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-tachometer-alt"></i> Stress Level</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-tachometer-alt"></i></span>
+                                <select name="stress_level" class="form-select" required>
+                                    <option value="">Select</option>
+                                    <option value="Low">Low</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="High">High</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-bed"></i> Sleep Duration (hours)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-bed"></i></span>
+                                <input type="number" name="sleep_duration" class="form-control" placeholder="Enter (4-10 hours)" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-users"></i> Family History of PCOS</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-users"></i></span>
+                                <select name="family_history" class="form-select" required>
+                                    <option value="">Select</option>
+                                    <option value="0">No</option>
+                                    <option value="1">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Medical Parameters -->
+                    <h5 class="section-title mt-4"><i class="fas fa-vials"></i> Medical Parameters (Optional)</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-tint"></i> Blood Sugar Level (mg/dL)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-tint"></i></span>
+                                <input type="number" name="blood_sugar" class="form-control" placeholder="Enter (70-140 mg/dL)">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-prescription-bottle"></i> Insulin Level (µIU/mL)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-prescription-bottle"></i></span>
+                                <input type="number" step="0.1" name="insulin" class="form-control" placeholder="Enter (5-30 µIU/mL)">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-dna"></i> LH Level (mIU/mL)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-dna"></i></span>
+                                <input type="number" step="0.1" name="lh" class="form-control" placeholder="Enter (2-15 mIU/mL)">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-dna"></i> FSH Level (mIU/mL)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-dna"></i></span>
+                                <input type="number" step="0.1" name="fsh" class="form-control" placeholder="Enter (3-12 mIU/mL)">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-heartbeat"></i> Thyroid Level (TSH mIU/L)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-heartbeat"></i></span>
+                                <input type="number" step="0.1" name="thyroid" class="form-control" placeholder="Enter (0.5-5.0 mIU/L)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="fas fa-search"></i> Analyze Risk
+                        </button>
+                    </div>
+                </form>
+
+                <div class="mt-4 text-center">
+                    <p class="text-muted small">
+                        <i class="fas fa-info-circle"></i> 
+                        Powered by Logistic Regression, Decision Tree & Random Forest
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
+
